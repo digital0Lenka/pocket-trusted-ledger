@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create .env from template (no real keys: AI is stubbed in the test profile)
+        run: cp .env.tmpl .env
+
+      - name: Build all images (dev stack + test profile)
+        run: docker compose --profile test build
+
+      - name: API unit tests (no database needed)
+        run: docker compose run --rm --no-deps api pytest -v
+
+      - name: Web build check (vite build inside the Dockerfile)
+        run: docker compose build web
+
+      - name: e2e suite (isolated stack: db-test, bank-test, api-test, ai-stub)
+        run: docker compose --profile test run --rm e2e
+
+      - name: Print logs
+        if: always()
+        run: docker compose --profile test logs --no-color --tail=300
+
+      - name: Tear down
+        if: always()
+        run: docker compose --profile test down -v --remove-orphans

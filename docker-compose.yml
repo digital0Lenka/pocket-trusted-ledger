@@ -1,0 +1,152 @@
+# Pocket "Trusted Ledger" prototype.
+#   docker compose up --build            -> db + bank + api + web   (http://localhost:3000)
+#   docker compose --profile test run --rm e2e
+#                                        -> isolated test stack (db-test, bank-test, api-test, ai-stub) + pytest e2e
+# The test stack has its own services, database and fixed settings, so it never touches your dev data or .env keys.
+
+name: pocket-trusted-ledger
+
+x-bank-build: &bank-build
+  build: ./services/bank
+  volumes:
+    - ./data:/data:ro
+
+x-api-build: &api-build
+  build: ./services/api
+  volumes:
+    - ./data:/data:ro
+
+services:
+  # ------------------------------------------------------------------ dev stack
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pocket}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pocket}
+      POSTGRES_DB: ${POSTGRES_DB:-pocket}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  bank:
+    <<: *bank-build
+    restart: unless-stopped
+    environment:
+      BANK_WEBHOOK_SECRET: ${BANK_WEBHOOK_SECRET:-change-me-local-secret}
+      API_WEBHOOK_URL: http://api:8000/webhooks/bank
+      DATA_DIR: /data
+    ports:
+      - "8081:8081"
+
+  api:
+    <<: *api-build
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      bank:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-pocket}:${POSTGRES_PASSWORD:-pocket}@db:5432/${POSTGRES_DB:-pocket}
+      BANK_URL: http://bank:8081
+      BANK_WEBHOOK_SECRET: ${BANK_WEBHOOK_SECRET:-change-me-local-secret}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      DATA_DIR: /data
+      RECONCILE_INTERVAL_SECONDS: ${RECONCILE_INTERVAL_SECONDS:-60}
+      CHAT_RATE_LIMIT_PER_MIN: ${CHAT_RATE_LIMIT_PER_MIN:-20}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      JEV_BASE_URL: ${JEV_BASE_URL:-}
+      JEV_API_KEY: ${JEV_API_KEY:-}
+      JEV_MODEL: ${JEV_MODEL:-}
+    ports:
+      - "8000:8000"
+
+  # The web agent builds services/web (React + Vite, served by nginx on :3000, proxying /api and /webhooks to api).
+  web:
+    build: ./services/web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+  # ------------------------------------------------------------------ test stack (profile "test")
+  db-test:
+    image: postgres:16-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_USER: pocket
+      POSTGRES_PASSWORD: pocket
+      POSTGRES_DB: pocket_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pocket -d pocket_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  bank-test:
+    <<: *bank-build
+    profiles: ["test"]
+    environment:
+      BANK_WEBHOOK_SECRET: test-secret
+      API_WEBHOOK_URL: http://api-test:8000/webhooks/bank
+      DATA_DIR: /data
+
+  ai-stub:
+    build: ./services/ai-stub
+    profiles: ["test"]
+
+  api-test:
+    <<: *api-build
+    profiles: ["test"]
+    depends_on:
+      db-test:
+        condition: service_healthy
+      bank-test:
+        condition: service_healthy
+      ai-stub:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://pocket:pocket@db-test:5432/pocket_test
+      BANK_URL: http://bank-test:8081
+      BANK_WEBHOOK_SECRET: test-secret
+      WEB_ORIGIN: http://localhost:3000
+      DATA_DIR: /data
+      RECONCILE_INTERVAL_SECONDS: "5"
+      CHAT_RATE_LIMIT_PER_MIN: "30"
+      GEMINI_API_KEY: test-key
+      GEMINI_MODEL: gemini-2.5-flash
+      GEMINI_BASE_URL: http://ai-stub:9000
+      GEMINI_TRANSPORT: rest
+      JEV_BASE_URL: http://ai-stub:9000/v1
+      JEV_API_KEY: test-key
+      JEV_MODEL: jev-stub
+
+  e2e:
+    build: ./e2e
+    profiles: ["test"]
+    depends_on:
+      api-test:
+        condition: service_healthy
+      bank-test:
+        condition: service_healthy
+      ai-stub:
+        condition: service_healthy
+    environment:
+      API_URL: http://api-test:8000
+      BANK_URL: http://bank-test:8081
+      STUB_URL: http://ai-stub:9000
+      BANK_WEBHOOK_SECRET: test-secret
+      RECONCILE_INTERVAL_SECONDS: "5"
+
+volumes:
+  pgdata:

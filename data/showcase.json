@@ -1,0 +1,14 @@
+﻿{
+  "note": "Showcase users loaded into both the bank (truth ledger) and the api (Trusted Ledger). Hard-coded on purpose: they were picked by scanning data/*.csv.",
+  "users": [
+    {"user_id": "U0002", "label": "TC1 clean data", "reason": "10 transactions, no duplicates, no sync gaps, no corrections. Pocket insight I0002 ($71.55 / 14d) equals the ledger exactly."},
+    {"user_id": "U0037", "label": "TC2 duplicate", "reason": "Mall Shop $159.98 was imported twice (E00491 + dup E00492). Pocket insight I0036 claimed Shopping $319.96 (2x inflated); the verified amount is $159.98."},
+    {"user_id": "U0001", "label": "TC3 sync gap", "reason": "sync_failed on 08-24 and 08-26; 4 transactions imported 6-8 days late. Pocket insight I0001 claimed Shopping $105.64."},
+    {"user_id": "U0117", "label": "TC4 wrong category", "reason": "6 category_corrected events (Amazon, Zalando, Uber Eats, Carrefour, Cinema City): rich set of learned rules; has Allegro history."},
+    {"user_id": "U0377", "label": "Duplicate + 3 sync gaps", "reason": "Cafe Luna $27.13 imported twice (insight I0326 said Dining $54.26), plus 3 sync_failed events and imports up to 10 days late."},
+    {"user_id": "U0006", "label": "Late imports under-count", "reason": "Pocket insight I0005 said $46.07 in 14 days; the real spend was $83.26 because two txns were imported late. Also has a duplicate (Zalando)."},
+    {"user_id": "U0047", "label": "Heavy corrector", "reason": "10 category corrections and 2 duplicate rows: the best user to show learned rules and re-categorization."},
+    {"user_id": "U0266", "label": "Wrong categories ticket", "reason": "7 corrections and a 'Wrong spending category' support ticket."}
+  ]
+}
+

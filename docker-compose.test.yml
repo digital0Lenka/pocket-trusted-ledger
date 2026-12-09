@@ -1,0 +1,17 @@
+# Convenience override: point the DEV api at the ai-stub with a fast reconcile interval, e.g.
+#   docker compose --profile test -f docker-compose.yml -f docker-compose.test.yml up --build api bank db ai-stub
+# (the e2e suite itself does NOT need this file: `docker compose --profile test run --rm e2e` uses the isolated
+# *-test services defined in docker-compose.yml.)
+services:
+  api:
+    environment:
+      RECONCILE_INTERVAL_SECONDS: "5"
+      GEMINI_API_KEY: test-key
+      GEMINI_BASE_URL: http://ai-stub:9000
+      GEMINI_TRANSPORT: rest
+      JEV_BASE_URL: http://ai-stub:9000/v1
+      JEV_API_KEY: test-key
+      JEV_MODEL: jev-stub
+    depends_on:
+      ai-stub:
+        condition: service_healthy
