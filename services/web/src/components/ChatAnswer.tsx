@@ -43,9 +43,12 @@ export function useChatActions() {
 }
 
 // ---------------------------------------------------------------------------------------------- pipeline
+/** Which guard ran: the backend reports model "gemini:<model>" for the Gemini fallback guard, else jev. */
+const guardLabel = (res: any): string => (String(res?.meta?.guard?.model ?? '').startsWith('gemini:') ? 'Gemini' : 'jev');
+
 type StageId = 'jev' | 'data' | 'trust' | 'gemini' | 'factcheck';
 const STAGES: { id: StageId; label: string; icon: JSX.Element }[] = [
-  { id: 'jev', label: 'jev guard', icon: <Lock className="h-4 w-4" /> },
+  { id: 'jev', label: 'guard', icon: <Lock className="h-4 w-4" /> },
   { id: 'data', label: 'Verified data', icon: <Database className="h-4 w-4" /> },
   { id: 'trust', label: 'Data trust', icon: <ShieldCheck className="h-4 w-4" /> },
   { id: 'gemini', label: 'Gemini', icon: <Cpu className="h-4 w-4" /> },
@@ -158,14 +161,14 @@ export function AnswerBubble({ res, defaultTimelineOpen }: { res: ChatResponse; 
       <div className="animate-fade-up rounded-2xl border border-rose-500/40 bg-gradient-to-b from-rose-500/[0.12] to-rose-500/[0.04] p-4 shadow-[0_0_40px_-12px_rgba(244,63,94,0.5)]">
         <div className="flex flex-wrap items-center gap-2">
           <ShieldAlert className="h-5 w-5 text-rose-300" />
-          <span className="font-semibold text-rose-200">Blocked by jev guard</span>
+          <span className="font-semibold text-rose-200">Blocked by {guardLabel(res)} guard</span>
           <span className="text-rose-300/60">·</span>
-          <span className="inline-flex items-center gap-1 font-semibold text-emerald-300"><Coins className="h-4 w-4" /> 0 Gemini tokens</span>
+          <span className="inline-flex items-center gap-1 font-semibold text-emerald-300"><Coins className="h-4 w-4" /> {guardLabel(res) === 'jev' ? '0 Gemini tokens' : 'answer call skipped'}</span>
           <Badge tone="rose" className="ml-auto">{verdictText[res.verdict] ?? res.verdict}</Badge>
         </div>
         <div className="md mt-3"><ReactMarkdown>{res.answer}</ReactMarkdown></div>
-        {res.meta?.guard?.reason && <div className="mt-2 rounded-lg bg-black/25 px-3 py-2 font-mono text-[11px] text-rose-200/80">jev: {res.meta.guard.reason}</div>}
-        <div className="mt-2 text-xs text-slate-500">No money spent on the LLM: the guard stopped this before Gemini was called ({res.meta?.guard?.latency_ms ?? '-'} ms).</div>
+        {res.meta?.guard?.reason && <div className="mt-2 rounded-lg bg-black/25 px-3 py-2 font-mono text-[11px] text-rose-200/80">{guardLabel(res)}: {res.meta.guard.reason}</div>}
+        <div className="mt-2 text-xs text-slate-500">The guard stopped this before the answer call to Gemini ({res.meta?.guard?.latency_ms ?? '-'} ms).</div>
         <PipelineTimeline res={res} />
       </div>
     );
@@ -230,7 +233,7 @@ export function AnswerBubble({ res, defaultTimelineOpen }: { res: ChatResponse; 
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.06] pt-2.5 text-[11px] text-slate-500">
-        <span className="inline-flex items-center gap-1"><Lock className="h-3 w-3" /> jev: <b className="text-slate-300">{res.meta?.guard?.verdict}</b> {res.meta?.guard?.latency_ms != null && `${res.meta.guard.latency_ms} ms`}</span>
+        <span className="inline-flex items-center gap-1"><Lock className="h-3 w-3" /> {guardLabel(res)}: <b className="text-slate-300">{res.meta?.guard?.verdict}</b> {res.meta?.guard?.latency_ms != null && `${res.meta.guard.latency_ms} ms`}</span>
         {g && g.calls > 0 && (
           <>
             <span className="inline-flex items-center gap-1"><Cpu className="h-3 w-3" /> {g.model}</span>

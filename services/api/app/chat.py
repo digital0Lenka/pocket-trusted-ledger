@@ -218,21 +218,23 @@ def ask(db: Session, *, user_id: str, message: str, source: str = "free_text", s
     trace.step("CHAT_QUESTION", f'"{message[:90]}" [{origin}]')
     q_meta = {"source": source, "suggestion_id": suggestion_id, "params": params}
 
-    # 1. guard (jev): real HTTP call, fail closed
+    # 1. guard (jev if configured, else a Gemini classifier call): real HTTP call, fail closed
+    gname = guard.guard_name()
     try:
-        g = guard.classify(message)
+        g = guard.classify(message, user_id)
     except guard.GuardError as exc:
         trace.step("GUARD_ERROR", str(exc)[:160], status="error")
         answer = REFUSALS["guard_unavailable"]
         mid = _store(db, user_id, message, {**q_meta, "verdict": "guard_unavailable"}, answer, {"blocked": True})
         return _blocked_response(mid, "guard_unavailable", answer, trace, None)
     if not g.allowed:
-        trace.step("GUARD_BLOCKED", f"{g.verdict}: {g.reason[:80]} (0 Gemini tokens spent)", status="blocked", ms=g.latency_ms,
-                   data={"verdict": g.verdict})
+        spent = "0 Gemini tokens spent" if gname == "jev" else "answer call skipped"
+        trace.step("GUARD_BLOCKED", f"[{gname}] {g.verdict}: {g.reason[:80]} ({spent})", status="blocked", ms=g.latency_ms,
+                   data={"verdict": g.verdict, "guard": gname})
         answer = REFUSALS.get(g.verdict, REFUSALS["off_topic"])
         mid = _store(db, user_id, message, {**q_meta, "verdict": g.verdict}, answer, {"blocked": True, "verdict": g.verdict})
         return _blocked_response(mid, g.verdict, answer, trace, g)
-    trace.step("GUARD_PASSED", f"jev verdict: allowed ({g.latency_ms}ms)", ms=g.latency_ms)
+    trace.step("GUARD_PASSED", f"{gname} verdict: allowed ({g.latency_ms}ms)", ms=g.latency_ms, data={"guard": gname})
 
     # 2. intent + verified aggregates
     intent = detect_intent(message, suggestion_id)

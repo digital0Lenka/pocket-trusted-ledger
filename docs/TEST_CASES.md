@@ -85,4 +85,4 @@ Output: answer starts with `**Heads up, your data is partial.**` and badge `part
 * `e2e/test_testcases.py` runs all 7 cases through the real HTTP API (stub AI) and requires every check to pass.
 * `e2e/test_ingest.py`, `test_reconcile.py`, `test_categories.py`, `test_ai.py`, `test_platform.py` cover the individual behaviours (duplicate = 1 row + `DUPLICATE_BLOCKED`; fuzzy dup quarantined; dropped webhooks -> partial -> auto-recovered within the interval; 401 on bad signature; learned category rules; insight numbers == analytics totals; chat fact-check; spam blocked with no Gemini call).
 * `services/api/tests/` are fast unit tests (dedup rules, fact-checker, guard parsing, completeness score, signatures, feature flags, pricing).
-* When `GEMINI_API_KEY` / `JEV_*` are empty, TC5-TC7 return `status: "skipped"` and the AI parts of TC1-TC3 are marked `{"skipped": "feature_disabled"}`.
+* When `GEMINI_API_KEY` is empty, TC5-TC7 return `status: "skipped"` and the AI parts of TC1-TC3 are marked `{"skipped": "feature_disabled"}`.

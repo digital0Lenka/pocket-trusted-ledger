@@ -40,7 +40,7 @@ async def lifespan(app: FastAPI):
     f = feats()
     bus.emit("STARTUP", "AI insights " + ("ENABLED (model " + settings.gemini_model + ")" if f["insights"]
                                          else "DISABLED: " + f["reasons"]["insights"]))
-    bus.emit("STARTUP", "AI chat " + ("ENABLED (jev guard + Gemini)" if f["chat"] else "DISABLED: " + f["reasons"]["chat"]))
+    bus.emit("STARTUP", "AI chat " + (f"ENABLED ({f['guard']} guard + Gemini)" if f["chat"] else "DISABLED: " + f["reasons"]["chat"]))
     runtime.started_ts = time.time()
     scheduler.start()
     bus.emit("STARTUP", f"reconciliation every {settings.reconcile_interval_seconds}s; CORS origin {settings.web_origin}")

@@ -19,7 +19,7 @@ Decides what the UI shows. **Hide the AI Insights / AI Chat nav items and cards 
 {"insights": true, "chat": true, "gemini_model": "gemini-2.5-flash", "guard": "jev", "reasons": {},
  "reconcile_interval_seconds": 60, "chat_rate_limit_per_min": 20}
 ```
-Disabled example (no key): `{"insights": false, "chat": false, "gemini_model": null, "guard": null, "reasons": {"insights": "GEMINI_API_KEY is not set", "chat": "missing GEMINI_API_KEY, JEV_BASE_URL/JEV_API_KEY/JEV_MODEL (chat is never shipped without the jev guard)"}, ...}`.
+Disabled example (no key): `{"insights": false, "chat": false, "gemini_model": null, "guard": null, "reasons": {"insights": "GEMINI_API_KEY is not set", "chat": "GEMINI_API_KEY is not set"}, ...}`.
 Rules: `insights = GEMINI_API_KEY set`; `chat = GEMINI_API_KEY and JEV_BASE_URL and JEV_API_KEY and JEV_MODEL set`.
 When a flag is false, `POST /api/insights/generate`, `GET /api/insights*`, `GET /api/chat/suggestions`, `POST /api/chat`, `GET|DELETE /api/chat/history` return **404 `{"detail":"feature_disabled"}`**. Everything else keeps working.
 

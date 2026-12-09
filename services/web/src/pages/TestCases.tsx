@@ -134,7 +134,7 @@ function Revealed({ r }: { r: TestRun }) {
     <div className="border-t border-white/[0.06] px-5 pb-5 pt-4">
       {r.status === 'skipped' || r.status === 'error' ? (
         <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-slate-300">
-          {r.status === 'skipped' ? `Skipped: ${r.reason ?? 'feature_disabled'}. Configure the Gemini and jev keys to enable the chat cases.` : `Error: ${r.error}`}
+          {r.status === 'skipped' ? `Skipped: ${r.reason ?? 'feature_disabled'}. Set GEMINI_API_KEY to enable the chat cases.` : `Error: ${r.error}`}
         </div>
       ) : (
         <>
@@ -326,7 +326,7 @@ export default function TestCases() {
               run={runs[tc.id] ?? { state: 'idle' }}
               onRun={() => runOne(tc.id)}
               disabled={needsChat || all}
-              disabledNote={needsChat ? 'Needs AI Chat (Gemini + jev keys). Disabled in this environment.' : undefined}
+              disabledNote={needsChat ? 'Needs AI Chat (GEMINI_API_KEY). Disabled in this environment.' : undefined}
             />
           );
         })}

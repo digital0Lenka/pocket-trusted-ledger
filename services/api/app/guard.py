@@ -13,6 +13,7 @@ from dataclasses import dataclass
 import httpx
 
 from .config import settings
+from .features import jev_configured
 
 VERDICTS = ("allowed", "spam", "inappropriate", "off_topic", "prompt_injection")
 _ALIASES = {
@@ -82,8 +83,33 @@ def parse_guard_output(text: str) -> tuple[str, str]:
     raise GuardError(f"unrecognized guard response: {cleaned[:80]!r}")
 
 
-def classify(question: str) -> GuardResult:
-    """Real HTTP call to jev. Raises GuardError on any failure (callers fail closed)."""
+def guard_name() -> str:
+    """'jev' when JEV_* is configured, otherwise 'gemini' (a classifier call before the answer call)."""
+    return "jev" if jev_configured(settings.jev_base_url, settings.jev_api_key, settings.jev_model) else "gemini"
+
+
+def classify(question: str, user_id: str | None = None) -> GuardResult:
+    """Classify the question with jev if configured, else with Gemini. Raises GuardError on failure (fail closed)."""
+    if guard_name() == "jev":
+        return _classify_jev(question)
+    return _classify_gemini(question, user_id)
+
+
+def _classify_gemini(question: str, user_id: str | None) -> GuardResult:
+    """Fallback guard: same classifier prompt, sent to Gemini as a separate small call."""
+    from .llm import LlmError, generate_json  # local import: llm imports db/models
+
+    t0 = time.perf_counter()
+    try:
+        res = generate_json(kind="guard", system=SYSTEM_PROMPT, prompt=question, user_id=user_id)
+    except LlmError as exc:
+        raise GuardError(f"gemini guard failed: {exc}") from exc
+    verdict, reason = parse_guard_output(json.dumps(res.data))
+    return GuardResult(verdict, reason, int((time.perf_counter() - t0) * 1000), f"gemini:{res.model}")
+
+
+def _classify_jev(question: str) -> GuardResult:
+    """Real HTTP call to jev (OpenAI-compatible, e.g. OpenRouter)."""
     url = settings.jev_base_url.rstrip("/") + "/chat/completions"
     body = {
         "model": settings.jev_model,

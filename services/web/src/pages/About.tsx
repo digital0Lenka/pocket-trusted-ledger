@@ -85,7 +85,7 @@ export default function About() {
           <div className="rounded-2xl border border-sky-400/25 bg-sky-400/[0.04] p-4 shadow-[0_0_50px_-20px_rgba(56,189,248,0.6)]">
             <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300"><MessageSquare className="h-4 w-4" /> AI Finance Chat · pull (our feature)</div>
             <div className="flex flex-wrap items-center gap-2">
-              <Box icon={<ShieldCheck className={ic} />} title="jev guard" sub="spam / off-topic blocked, 0 tokens" tone="rose" />
+              <Box icon={<ShieldCheck className={ic} />} title="Guard: jev or Gemini" sub="jev if configured, else a Gemini classifier call" tone="rose" />
               <Arrow />
               <Box icon={<Database className={ic} />} title="Verified data" sub="intent + SQL aggregates + benchmarks" tone="sky" />
               <Arrow />

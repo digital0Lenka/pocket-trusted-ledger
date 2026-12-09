@@ -43,10 +43,13 @@ def test_without_gemini_key_both_ai_features_are_off():
     assert "GEMINI_API_KEY" in f["reasons"]["insights"]
 
 
-def test_chat_needs_jev_even_when_insights_work():
+def test_without_jev_chat_still_works_with_gemini_as_the_guard():
     f = compute_features("key", "gemini-2.5-flash", "", "", "")
-    assert f["insights"] and not f["chat"]
-    assert "JEV" in f["reasons"]["chat"]
+    assert f["insights"] and f["chat"] and f["guard"] == "gemini" and f["reasons"] == {}
+
+
+def test_with_jev_configured_jev_is_the_guard():
+    assert compute_features("key", "m", "http://jev/v1", "k", "m")["guard"] == "jev"
 
 
 def test_case_prices():

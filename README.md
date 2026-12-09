@@ -74,7 +74,7 @@ Requires Docker Desktop (or Docker Engine + the compose plugin).
 cp .env.tmpl .env          # Windows: copy .env.tmpl .env
 # edit .env:
 #   GEMINI_API_KEY=...     free key from https://aistudio.google.com/apikey
-#   JEV_BASE_URL=... JEV_API_KEY=... JEV_MODEL=...   (AI Chat needs jev as well)
+#   optional: JEV_BASE_URL / JEV_API_KEY / JEV_MODEL (any OpenAI-compatible endpoint, e.g. OpenRouter); without them the guard is a Gemini classifier call
 docker compose up --build
 ```
 

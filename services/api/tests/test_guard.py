@@ -29,3 +29,30 @@ def test_prompt_injection_wins_over_shorter_words():
 def test_unusable_output_raises(bad):
     with pytest.raises(GuardError):
         parse_guard_output(bad)
+
+
+def test_without_jev_the_guard_is_a_gemini_classifier_call(monkeypatch):
+    import sys
+    import types
+
+    from app import guard
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "jev_base_url", "")
+    calls = []
+
+    class FakeLlmError(Exception):
+        pass
+
+    def fake_generate_json(*, kind, system, prompt, user_id=None, trace=None):
+        calls.append((kind, system, prompt))
+        return types.SimpleNamespace(data={"verdict": "spam", "reason": "giveaway link"}, model="gemini-2.5-flash")
+
+    fake = types.ModuleType("app.llm")
+    fake.LlmError, fake.generate_json = FakeLlmError, fake_generate_json
+    monkeypatch.setitem(sys.modules, "app.llm", fake)
+
+    assert guard.guard_name() == "gemini"
+    g = guard.classify("WIN a free iPhone at spam.example", user_id="U0002")
+    assert (g.verdict, g.allowed, g.model) == ("spam", False, "gemini:gemini-2.5-flash")
+    assert calls[0][0] == "guard" and calls[0][1] == guard.SYSTEM_PROMPT

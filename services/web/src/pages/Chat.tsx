@@ -141,7 +141,7 @@ function ThemeCard({ theme, disabled, onAsk }: { theme: SuggestionTheme; disable
 }
 
 // ---------------------------------------------------------------------------------------------- pending
-const PENDING_STEPS = ['jev guard', 'verified data', 'data trust', 'Gemini', 'fact-check'];
+const PENDING_STEPS = ['guard', 'verified data', 'data trust', 'Gemini', 'fact-check'];
 function PendingBubble() {
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -239,7 +239,7 @@ export default function Chat() {
         title="AI Finance Chat"
         subtitle={
           <>
-            Pick one of the most-asked questions or ask your own. Every question passes the <b className="text-slate-200">jev guard</b>, is answered only from <b className="text-slate-200">verified ledger aggregates</b>, and every number is <b className="text-slate-200">fact-checked</b> before you see it.
+            Pick one of the most-asked questions or ask your own. Every question passes the <b className="text-slate-200">{features?.guard ?? 'jev'} guard</b>, is answered only from <b className="text-slate-200">verified ledger aggregates</b>, and every number is <b className="text-slate-200">fact-checked</b> before you see it.
           </>
         }
         right={
@@ -290,7 +290,7 @@ export default function Chat() {
                 <Stat label="questions" value={m.chat.questions_total} />
                 <Stat label="from default list" value={m.chat.from_default_questions} tone="text-emerald-300" />
                 <Stat label="free text" value={m.chat.from_free_text} />
-                <Stat label="blocked by jev" value={m.chat.blocked_by_guard} tone="text-rose-300" />
+                <Stat label="blocked by guard" value={m.chat.blocked_by_guard} tone="text-rose-300" />
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/[0.06] pt-3 text-xs text-slate-400">
                 <span className="inline-flex items-center gap-1"><Coins className="h-3.5 w-3.5" /> LLM spend so far <b className="text-emerald-300">{usdTiny(m.llm.total_cost_usd)}</b> over {m.llm.total_calls} calls</span>
@@ -312,7 +312,7 @@ export default function Chat() {
                 <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300"><Eye className="h-7 w-7" /></div>
                   <div className="text-base font-semibold text-white">Ask anything about your own spending</div>
-                  <p className="max-w-sm text-sm text-slate-400">Answers come with a Verified / Partial-data badge and a collapsible timeline of the jev, data, trust, Gemini and fact-check steps.</p>
+                  <p className="max-w-sm text-sm text-slate-400">Answers come with a Verified / Partial-data badge and a collapsible timeline of the guard, data, trust, Gemini and fact-check steps.</p>
                 </div>
               )}
               {items.map((it) =>
