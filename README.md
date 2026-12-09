@@ -2,8 +2,9 @@
 
 **Reliable data → trustworthy AI → retention.** A Pocket personal-finance backend that deduplicates bank webhooks, reconciles with the bank every minute, learns category corrections, and lets AI (Gemini) speak *only* over verified aggregates, with a jev guard in front and a fact-checker behind it. Built for the Genesis IT School case.
 
-<!-- screenshot: docs/screenshots/dashboard.png -->
-![Dashboard](docs/screenshots/dashboard.png)
+▶ **Demo video:** https://www.youtube.com/watch?v=VAmr3-OzGyw
+
+![Dashboard](docs/screenshots/11-dashboard-data-trust.png)
 
 ## The problem, in numbers
 
@@ -140,13 +141,13 @@ Every case is **input → processing → output**; run them from the **Test Case
 
 ## Screenshots
 
-Placeholders, add after the first run into `docs/screenshots/`:
-
 | | |
 |---|---|
-| `dashboard.png` Dashboard with Data Trust meter | `pipeline.png` Live Pipeline: chaos panel + SSE console |
-| `chat.png` AI Chat with the pipeline timeline | `blocked.png` Spam blocked by jev, 0 tokens |
-| `testcases.png` Test Cases before/after | `insights.png` Pocket original vs verified |
+| ![How it works](docs/screenshots/01-how-it-works.png) How it works | ![Live Pipeline](docs/screenshots/02-live-pipeline.png) Live Pipeline and bank chaos panel |
+| ![Duplicate review](docs/screenshots/03-transactions-duplicate-review.png) Suspected duplicate, user decides | ![Sync gap](docs/screenshots/04-gap-detected-data-partial.png) Duplicate blocked, webhook dropped, data partial |
+| ![Category rule](docs/screenshots/05-category-rule-learned.png) Category correction | ![Insight fact-check](docs/screenshots/06-ai-insight-fact-check.png) AI Insight with fact-check details |
+| ![Most asked questions](docs/screenshots/07-chat-most-asked-questions.png) AI Chat: most asked questions | ![Verified answer](docs/screenshots/08-chat-verified-answer.png) Verified chat answer |
+| ![Pipeline timeline](docs/screenshots/09-chat-pipeline-timeline.png) Guard, data, trust, Gemini, fact-check | ![Test case](docs/screenshots/10-test-case-sync-gap.png) Test case: sync gap |
 
 ## License
 
