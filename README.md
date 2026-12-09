@@ -34,8 +34,7 @@ An AI coach on top of an unreliable ledger just says wrong things more fluently.
 
 Both AI features share one ledger, one aggregates layer and one fact-checker.
 
-<!-- screenshot: docs/screenshots/chat.png -->
-![AI Chat](docs/screenshots/chat.png)
+![AI Chat: verified answer](docs/screenshots/08-chat-verified-answer.png)
 
 ## Architecture
 
