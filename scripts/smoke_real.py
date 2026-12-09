@@ -47,7 +47,7 @@ def check_jev() -> None:
 
 
 def check_gemini() -> None:
-    key, model = env("GEMINI_API_KEY"), env("GEMINI_MODEL") or "gemini-2.5-flash"
+    key, model = env("GEMINI_API_KEY"), env("GEMINI_MODEL") or "gemini-3.5-flash-lite"
     if not key:
         print("[SKIP] Gemini: GEMINI_API_KEY not set in .env")
         return

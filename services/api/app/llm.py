@@ -59,7 +59,7 @@ def _sdk_call(system: str, prompt: str) -> tuple[str, int, int]:
     from google.genai import types
 
     cfg = {"system_instruction": system, "response_mime_type": "application/json", "temperature": 0.2}
-    if "flash" in settings.gemini_model:
+    if "flash" in settings.gemini_model and "lite" not in settings.gemini_model:
         cfg["thinking_config"] = types.ThinkingConfig(thinking_budget=0)  # keep answers fast and cheap
     resp = _sdk_client().models.generate_content(
         model=settings.gemini_model, contents=prompt, config=types.GenerateContentConfig(**cfg))
@@ -73,7 +73,7 @@ def _rest_call(system: str, prompt: str) -> tuple[str, int, int]:
     base = (settings.gemini_base_url or "https://generativelanguage.googleapis.com").rstrip("/")
     url = f"{base}/v1beta/models/{settings.gemini_model}:generateContent"
     gen_cfg = {"temperature": 0.2, "responseMimeType": "application/json"}
-    if "flash" in settings.gemini_model:
+    if "flash" in settings.gemini_model and "lite" not in settings.gemini_model:
         gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
     body = {"systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": gen_cfg}

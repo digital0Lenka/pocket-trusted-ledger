@@ -60,7 +60,7 @@ services:
       RECONCILE_INTERVAL_SECONDS: ${RECONCILE_INTERVAL_SECONDS:-60}
       CHAT_RATE_LIMIT_PER_MIN: ${CHAT_RATE_LIMIT_PER_MIN:-20}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       JEV_BASE_URL: ${JEV_BASE_URL:-}
       JEV_API_KEY: ${JEV_API_KEY:-}
       JEV_MODEL: ${JEV_MODEL:-}
@@ -124,7 +124,7 @@ services:
       RECONCILE_INTERVAL_SECONDS: "5"
       CHAT_RATE_LIMIT_PER_MIN: "30"
       GEMINI_API_KEY: test-key
-      GEMINI_MODEL: gemini-2.5-flash
+      GEMINI_MODEL: gemini-3.5-flash-lite
       GEMINI_BASE_URL: http://ai-stub:9000
       GEMINI_TRANSPORT: rest
       JEV_BASE_URL: http://ai-stub:9000/v1

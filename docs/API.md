@@ -16,7 +16,7 @@ source of truth for behaviour and event semantics).
 ### `GET /api/features`
 Decides what the UI shows. **Hide the AI Insights / AI Chat nav items and cards when the flag is false.**
 ```json
-{"insights": true, "chat": true, "gemini_model": "gemini-2.5-flash", "guard": "jev", "reasons": {},
+{"insights": true, "chat": true, "gemini_model": "gemini-3.5-flash-lite", "guard": "jev", "reasons": {},
  "reconcile_interval_seconds": 60, "chat_rate_limit_per_min": 20}
 ```
 Disabled example (no key): `{"insights": false, "chat": false, "gemini_model": null, "guard": null, "reasons": {"insights": "GEMINI_API_KEY is not set", "chat": "GEMINI_API_KEY is not set"}, ...}`.
@@ -203,7 +203,7 @@ Body `{"user_id":"U0002","window_days":14,"as_of":null}` (`window_days` 1..90, d
  "warning":null,"verified":true,
  "factcheck":{"passed":true,"checked":[{"kind":"usd","value":188.91,"ok":true}],"mismatches":[],"attempts":1,"used_fallback":false},
  "aggregates":{"total_spend_usd":188.91,"by_category":[...],"...":"the verified facts given to Gemini"},
- "model":"gemini-2.5-flash","tokens_in":812,"tokens_out":164,"cost_usd":0.000530,"latency_ms":950,
+ "model":"gemini-3.5-flash-lite","tokens_in":812,"tokens_out":164,"cost_usd":0.000530,"latency_ms":950,
  "timeline":[{"step":"INSIGHT_REQUESTED","status":"ok","message":"...","ms":null,"at_ms":2}, ...]}
 ```
 * `warning` is a banner string when completeness is not `complete` ("Partial data: ... may be understated"); show it above the insight, with a "Reconcile now" button.
@@ -247,7 +247,7 @@ Response (allowed):
  "charts":[{"type":"category_bar","title":"Spending by category (last 30 days)","highlight":["Groceries"],"data":[{"category":"Groceries","amount_usd":67.1,"share_pct":35.5}]}],
  "factcheck":{"passed":true,"checked":[...],"mismatches":[],"attempts":1,"used_fallback":false},
  "meta":{"guard":{"verdict":"allowed","reason":"...","latency_ms":180,"model":"jev"},
-         "gemini":{"calls":1,"model":"gemini-2.5-flash","tokens_in":900,"tokens_out":120,"cost_usd":0.000495,"latency_ms":1100},"total_ms":1500},
+         "gemini":{"calls":1,"model":"gemini-3.5-flash-lite","tokens_in":900,"tokens_out":120,"cost_usd":0.000495,"latency_ms":1100},"total_ms":1500},
  "source":"default","timeline":[{"step":"GUARD_PASSED","status":"ok","message":"jev verdict: allowed (180ms)","ms":180,"at_ms":190}, ...],
  "trace_id":"a1b2c3d4","message_id":77}
 ```

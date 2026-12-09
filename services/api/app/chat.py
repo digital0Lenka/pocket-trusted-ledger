@@ -254,8 +254,10 @@ def ask(db: Session, *, user_id: str, message: str, source: str = "free_text", s
 
     # 4 + 5. Gemini and fact-check (one regeneration, then template)
     history = _history(db, user_id)
-    tokens_in = tokens_out = latency = calls = 0
-    cost = 0.0
+    # the guard call counts too when the guard is Gemini (jev reports 0 Gemini tokens)
+    calls = 1 if g.tokens_in or g.tokens_out else 0
+    tokens_in, tokens_out, latency = g.tokens_in, g.tokens_out, (g.latency_ms if calls else 0)
+    cost = g.cost_usd
     out, fc, attempts, fallback, feedback = None, None, 0, False, ""
     for attempt in (1, 2):
         attempts = attempt
@@ -322,7 +324,15 @@ def _blocked_response(message_id: int, verdict: str, answer: str, trace: Trace, 
         "completeness": None, "numbers_used": [], "suggested_actions": [], "charts": [], "factcheck": None,
         "meta": {"guard": {"verdict": verdict, "reason": g.reason if g else "guard unavailable",
                            "latency_ms": g.latency_ms if g else None, "model": g.model if g else None},
-                 "gemini": {"calls": 0, "model": None, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "latency_ms": 0},
+                 "gemini": _guard_usage(g),
                  "total_ms": trace.total_ms()},
         "source": None, "timeline": trace.steps, "trace_id": trace.id, "message_id": message_id,
     }
+
+
+def _guard_usage(g) -> dict:
+    """Gemini usage of a blocked message: 0 with jev, the classifier call with the Gemini guard."""
+    used = bool(g and (g.tokens_in or g.tokens_out))
+    return {"calls": 1 if used else 0, "model": settings.gemini_model if used else None,
+            "tokens_in": g.tokens_in if used else 0, "tokens_out": g.tokens_out if used else 0,
+            "cost_usd": round(g.cost_usd, 6) if used else 0.0, "latency_ms": g.latency_ms if used else 0}

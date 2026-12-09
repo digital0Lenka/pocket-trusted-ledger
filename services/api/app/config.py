@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     chat_rate_limit_per_min: int = 20
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_base_url: str = ""      # empty = real Google endpoint; set to the ai-stub in tests
     gemini_transport: str = "sdk"  # "sdk" (google-genai) or "rest" (raw generateContent call)
 

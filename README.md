@@ -110,14 +110,14 @@ Every case is **input → processing → output**; run them from the **Test Case
 | TC3 Sync gap | U0001 | `sync_failed`, dropped webhooks | gap detected, trust = partial, reconcile recovers | $150.04 (flagged partial) → $233.29 after +$83.25 recovered |
 | TC4 Wrong category | U0117 | bank labels Allegro as Groceries | correction learned as a rule, past txns re-categorized | Groceries $265.18 → $192.78 |
 | TC5 Chat, clean | U0002 | none | jev allowed → SQL aggregates → Gemini → fact-check | badge Verified |
-| TC6 Chat, spam | U0002 | spam message | jev blocks it | 0 Gemini calls, $0 |
+| TC6 Chat, spam | U0002 | spam message | the guard blocks it | answer call skipped (0 Gemini tokens with jev) |
 | TC7 Chat, sync gap | U0006 | dropped webhook | answer starts with the partial-data caveat | Partial → Verified after reconcile |
 
 ## Security
 
 - Secrets live in `.env` (git-ignored); only `.env.tmpl` is committed. The Gemini and jev keys exist **only in the api container**, never in the browser.
 - Bank webhooks: HMAC-SHA256 over `timestamp.body`, 5-minute replay window, idempotency on `bank_txn_id`; forged signatures get `401` and nothing is stored.
-- Chat never reaches Gemini without passing the jev guard (fail closed when jev is unreachable); per-user rate limit; pydantic validation on every input.
+- Every chat question passes a guard before the answer call: jev when `JEV_*` is set (e.g. OpenRouter), otherwise a Gemini classifier call. Fail closed when the guard is unreachable; per-user rate limit; pydantic validation on every input.
 - CORS restricted to the web origin; nginx sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, CSP.
 - Non-root containers, pinned base images, healthchecks with `depends_on: condition: service_healthy`; no secrets in logs.
 

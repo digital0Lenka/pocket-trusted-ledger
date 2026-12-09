@@ -42,6 +42,9 @@ class GuardResult:
     reason: str
     latency_ms: int
     model: str
+    tokens_in: int = 0
+    tokens_out: int = 0
+    cost_usd: float = 0.0
 
     @property
     def allowed(self) -> bool:
@@ -105,7 +108,8 @@ def _classify_gemini(question: str, user_id: str | None) -> GuardResult:
     except LlmError as exc:
         raise GuardError(f"gemini guard failed: {exc}") from exc
     verdict, reason = parse_guard_output(json.dumps(res.data))
-    return GuardResult(verdict, reason, int((time.perf_counter() - t0) * 1000), f"gemini:{res.model}")
+    return GuardResult(verdict, reason, int((time.perf_counter() - t0) * 1000), f"gemini:{res.model}",
+                       res.tokens_in, res.tokens_out, res.cost_usd)
 
 
 def _classify_jev(question: str) -> GuardResult:
