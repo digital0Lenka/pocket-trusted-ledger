@@ -44,7 +44,10 @@ export function useChatActions() {
 
 // ---------------------------------------------------------------------------------------------- pipeline
 /** Which guard ran: the backend reports model "gemini:<model>" for the Gemini fallback guard, else jev. */
-const guardLabel = (res: any): string => (String(res?.meta?.guard?.model ?? '').startsWith('gemini:') ? 'Gemini' : 'jev');
+const guardLabel = (res: any): string => {
+  const model = String(res?.meta?.guard?.model ?? '');
+  return model.startsWith('gemini:') ? 'Gemini' : model ? 'jev' : 'safety';
+};
 
 type StageId = 'jev' | 'data' | 'trust' | 'gemini' | 'factcheck';
 const STAGES: { id: StageId; label: string; icon: JSX.Element }[] = [
@@ -223,15 +226,6 @@ export function AnswerBubble({ res, defaultTimelineOpen }: { res: ChatResponse; 
         </div>
       )}
 
-      {res.numbers_used?.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-          <span>numbers used:</span>
-          {res.numbers_used.slice(0, 8).map((n, i) => (
-            <span key={i} className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-slate-300" title={n.label}>{n.label}={Number.isInteger(n.value) ? n.value : n.value.toFixed(2)}</span>
-          ))}
-        </div>
-      )}
-
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.06] pt-2.5 text-[11px] text-slate-500">
         <span className="inline-flex items-center gap-1"><Lock className="h-3 w-3" /> {guardLabel(res)}: <b className="text-slate-300">{res.meta?.guard?.verdict}</b> {res.meta?.guard?.latency_ms != null && `${res.meta.guard.latency_ms} ms`}</span>
         {g && g.calls > 0 && (
@@ -242,7 +236,7 @@ export function AnswerBubble({ res, defaultTimelineOpen }: { res: ChatResponse; 
             <span className="inline-flex items-center gap-1"><Gauge className="h-3 w-3" /> {g.latency_ms} ms</span>
           </>
         )}
-        {res.factcheck && <span>{res.factcheck.checked.length} numbers checked · {res.factcheck.attempts} attempt{res.factcheck.attempts > 1 ? 's' : ''}</span>}
+        {res.factcheck && <span title={(res.numbers_used ?? []).map((n) => `${n.label}=${n.value}`).join('\n')}>{res.factcheck.checked.length} numbers checked · {res.factcheck.attempts} attempt{res.factcheck.attempts > 1 ? 's' : ''}</span>}
       </div>
       <PipelineTimeline res={res} defaultOpen={defaultTimelineOpen} />
     </div>

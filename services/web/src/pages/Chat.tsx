@@ -263,25 +263,10 @@ export default function Chat() {
             <ThemeCard key={t.id} theme={t} disabled={busy} onAsk={(q, txt, params) => ask(txt, 'default', q.id, params)} />
           ))}
 
-          <Card className="p-4">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-white"><MessageSquare className="h-4 w-4 text-slate-400" /> Didn't find your question? Ask your own</div>
-            <div className="flex gap-2">
-              <textarea
-                ref={inputRef}
-                className="input min-h-[48px] resize-none"
-                rows={2}
-                maxLength={500}
-                placeholder="e.g. Can I afford a $300 weekend trip?"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendFree(); } }}
-              />
-              <button className="btn btn-primary self-stretch px-4" disabled={busy || !text.trim()} onClick={sendFree} aria-label="Send">
-                {busy ? <Spinner /> : <Send className="h-4 w-4" />}
-              </button>
-            </div>
-            <div className="mt-1.5 flex justify-between text-[11px] text-slate-600"><span>Enter to send · Shift+Enter for a new line</span><span>{text.length}/500</span></div>
-          </Card>
+          <div className="flex items-center gap-2 rounded-xl border border-dashed border-white/10 px-4 py-3 text-sm text-slate-400">
+            <MessageSquare className="h-4 w-4 shrink-0 text-slate-500" />
+            Didn't find your question? Type your own in the chat on the right.
+          </div>
 
           {m && (
             <Card className="p-4">
@@ -302,7 +287,7 @@ export default function Chat() {
 
         {/* ---- right: conversation ---- */}
         <div className="xl:sticky xl:top-[84px] xl:self-start">
-          <Card className="flex h-[calc(100vh-130px)] min-h-[520px] flex-col overflow-hidden">
+          <Card className="flex h-[calc(100vh-240px)] min-h-[520px] flex-col overflow-hidden">
             <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3">
               <div className="flex items-center gap-2 text-sm font-semibold text-white"><Bot className="h-4 w-4 text-emerald-300" /> Conversation · {userId}</div>
               <button className="btn btn-sm" onClick={clear} disabled={!items.length || busy}><Trash2 className="h-3.5 w-3.5" /> Clear</button>
@@ -331,6 +316,24 @@ export default function Chat() {
                 ),
               )}
               <div ref={endRef} />
+            </div>
+            <div className="border-t border-white/[0.06] bg-white/[0.02] px-4 py-3">
+              <div className="flex gap-2">
+                <textarea
+                  ref={inputRef}
+                  className="input min-h-[44px] resize-none"
+                  rows={1}
+                  maxLength={500}
+                  placeholder="Didn't find your question? Ask your own, e.g. Can I afford a $300 weekend trip?"
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendFree(); } }}
+                />
+                <button className="btn btn-primary self-stretch px-4" disabled={busy || !text.trim()} onClick={sendFree} aria-label="Send">
+                  {busy ? <Spinner /> : <Send className="h-4 w-4" />}
+                </button>
+              </div>
+              <div className="mt-1 flex justify-between text-[11px] text-slate-600"><span>Enter to send · Shift+Enter for a new line</span><span>{text.length}/500</span></div>
             </div>
           </Card>
         </div>

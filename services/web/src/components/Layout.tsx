@@ -83,17 +83,20 @@ export function useCountdown() {
   return { left, interval, enabled: reconcile?.auto_enabled ?? true, running: !!reconcile?.running, known: !!reconcile };
 }
 
+/** Calm top-bar chip: no per-second ticking (the live countdown lives on the Live Pipeline page). */
 function CountdownChip() {
-  const { left, enabled, running, known } = useCountdown();
-  if (!known) return <div className="skeleton h-8 w-44" />;
+  const { reconcile } = useApp();
+  if (!reconcile) return <div className="skeleton h-8 w-44" />;
+  const enabled = reconcile.auto_enabled ?? true;
+  const running = !!reconcile.running;
   return (
-    <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-slate-300">
+    <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-slate-300" title="The ledger is compared with the bank automatically. Live countdown: Live Pipeline page.">
       <Timer className={cx('h-4 w-4', running ? 'animate-spin text-emerald-300' : 'text-slate-400')} />
       {running ? (
         <span className="text-emerald-300">Reconciling…</span>
       ) : enabled ? (
         <span>
-          Next reconcile in <span className="font-semibold tabular-nums text-white">{left ?? '-'}s</span>
+          Auto-reconcile <span className="font-semibold text-white">every {reconcile.interval_seconds ?? 60}s</span>
         </span>
       ) : (
         <span className="text-amber-300">Auto-reconcile paused</span>
